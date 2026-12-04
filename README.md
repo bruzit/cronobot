@@ -110,7 +110,7 @@ Workflows that integrate, release, and deploy the project.
 | Workflow                                                            | Trigger                          | Purpose                                                                      |
 |---------------------------------------------------------------------|----------------------------------|------------------------------------------------------------------------------|
 | [MegaLinter](.github/workflows/megalinter.yaml)                     | Pull request                     | Lint changed files; required check `Required (MegaLinter)`                   |
-| [MegaLinter Scheduled](.github/workflows/megalinter-scheduled.yaml) | Weekly, Monday 06:00 UTC; manual | Lint the whole codebase                                                      |
+| [MegaLinter Scheduled](.github/workflows/megalinter-scheduled.yaml) | Weekly, Monday 06:19 UTC; manual | Lint the whole codebase                                                      |
 | [Semantic Release](.github/workflows/semantic-release.yaml)         | Push to `main`                   | Version, changelog and GitHub release via the shared semantic-release action |
 
 ## Contributing
