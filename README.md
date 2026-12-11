@@ -1,111 +1,65 @@
-# Repository Template
+# CronoBot
 
-[![License](https://img.shields.io/github/license/bruzit/template)](LICENSE)
-[![Last commit](https://img.shields.io/github/last-commit/bruzit/template)](https://github.com/bruzit/template/commits)
-[![MegaLinter](https://github.com/bruzit/template/actions/workflows/megalinter.yaml/badge.svg)](https://github.com/bruzit/template/actions/workflows/megalinter.yaml)
-[![Semantic Release](https://github.com/bruzit/template/actions/workflows/semantic-release.yaml/badge.svg)](https://github.com/bruzit/template/actions/workflows/semantic-release.yaml)
+[![License](https://img.shields.io/github/license/bruzit/cronobot)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/bruzit/cronobot)](https://github.com/bruzit/cronobot/commits)
+[![MegaLinter](https://github.com/bruzit/cronobot/actions/workflows/megalinter.yaml/badge.svg)](https://github.com/bruzit/cronobot/actions/workflows/megalinter.yaml)
+[![Semantic Release](https://github.com/bruzit/cronobot/actions/workflows/semantic-release.yaml/badge.svg)](https://github.com/bruzit/cronobot/actions/workflows/semantic-release.yaml)
 
-<!-- Badges: license, last commit, then one GitHub workflow badge per required workflow in pipeline order: linting, formatting, verification, unit tests, integration tests, end-to-end tests, release, deployment. -->
+Linux task scheduler that wakes the machine by RTC alarm when a task is due, runs it, and powers off when idle. The machine runs only when there is work, which saves energy and noise.
 
-Purpose of the project in one sentence or one short paragraph.
-
-**This repository:**
-
-Repository template for BruzIT projects: MegaLinter and semantic-release callers, release configuration, license, security policy and README skeleton.
+Planned: this README is the specification; there is no code yet.
 
 ## Features
 
-<!-- Optional: delete when empty. -->
+Planned:
 
-Feature list or key capabilities; subsections as needed.
+- Tasks: any script or executable, possibly long-running; a time window is a long-running task (e.g. `sleep 44200`).
+- One scheduler for many tasks; power decisions use the next due run across all of them.
+- Schedules: cron-style, or an interval plus an offset.
+- Per task: run-as user, working directory, environment, timeout, overlap mode (skip, queue or parallel), network-online required or not, optional pre-run hook (e.g. check or wake the backup source).
+- Task context in environment variables: run ID, run type (regular or unexpected), scheduled time, previous run time, missed count.
+- Missed runs: last run times and pending runs in a state file that survives reboots and power loss; the task decides what to do with the missed count.
+- Power: RTC alarm at the next due run minus a lead time (POST, boot, services, idle; default 15–20 min); suspend, hibernate or power-off; powers off only when the gap covers the lead time, a shutdown reserve and the minimum power-off time (default 15 min), never while a task runs.
+- Sessions: any open user session (local, SSH or other) or a running game blocks power-off, whatever the idle time; logging in is the manual override. After an unexpected power-on, a 15-minute login window.
+- Time: waits for NTP sync; UTC only, a timezone in the configuration fails loudly.
+- Observability: metrics (runs, durations, power events, skipped runs), structured logs, a decision log with reasons ("next run in 4h, threshold 1h 20m, powering off"), push export (OTLP or log shipping).
+- Dry run without root: next run times, planned wake and power-off, and the decisions it would make. Next-run query.
+- `check-hardware`: tests RTC wake with a real short wake per supported sleep state.
 
-**This repository:**
+Out of scope: on-demand wake (Wake-on-LAN, IPMI, smart plugs); other tools do that.
 
-- README outline with required and optional sections.
-- MegaLinter on pull requests and weekly: [`.mega-linter.yaml`](.mega-linter.yaml), with markdownlint [`.markdownlint.yaml`](.markdownlint.yaml) and zizmor [`zizmor.yaml`](zizmor.yaml) configurations.
-- semantic-release from Conventional Commits ([`.releaserc.yaml`](.releaserc.yaml)): version, changelog and GitHub release.
+Roadmap: v0.1 is the repository skeleton (CI, lint, release, Go module, systemd unit stub), no behaviour. Then, scope open: multi-task cron, skip on overlap, RTC alarm, lead time, minimum power-off time, login window, session and game block, decision log, dry run, next-run query, state file.
 
 ## Requirements
 
-<!-- Optional: delete when empty. -->
-
-Platforms, tools, dependencies, and versions needed.
-
-**This repository:**
-
-- Platform: GitHub Actions.
-- Dependency: [BruzIT GitHub Actions and Workflows](https://github.com/bruzit/github-actions-and-workflows).
+- Linux with systemd; firmware with RTC wake and power-on after power loss.
+- Encrypted disks: unattended boot, e.g. TPM2 LUKS unlock.
+- Go, to build.
 
 ## Installation and Setup
 
-How to install and set up the project, step by step.
+Planned:
 
-**This repository:**
+1. Firmware: turn on RTC wake and "power on after power outage"; turn off ErP or deep sleep where it blocks RTC wake.
+2. Install the `.deb` (Ubuntu and Debian tested) or the Ansible role; a systemd unit starts CronoBot at boot, a separate shutdown service sets the wake time before power-off.
+3. Write the YAML configuration. It is read at startup only; an invalid one fails with a clear log message.
+4. Run `check-hardware`.
 
-1. Create the repository from this template, by hand ("Use this template") or as code with [BruzIT GitHub Organization as Code](https://github.com/bruzit/github-organization-as-code), which can also manage its settings, rulesets, environments and secrets.
-2. Set up the GitHub Apps and environments, provisioned by BruzIT GitHub Organization as Code:
-   - `release`: semantic-release, which tags the initial commit `v0.0.0` on its first run, so the first release is `0.x` instead of `1.0.0` ([BruzIT GitHub Actions and Workflows: Use Semantic Release Action](https://github.com/bruzit/github-actions-and-workflows#use-semantic-release-action)).
-   - `autofix`: MegaLinter fixes, `GH_AUTOFIX_APP_CLIENT_ID` variable and `GH_AUTOFIX_APP_PEM_FILE` secret ([BruzIT GitHub Actions and Workflows: Use MegaLinter Workflow](https://github.com/bruzit/github-actions-and-workflows#use-megalinter-workflow)); without it, MegaLinter only reports.
-3. Make it yours:
-   - In every section, replace the general line and the **This repository:** block with your project's content.
-   - Make the first sentence of the description match the repository's GitHub description.
-   - Search and replace `bruzit/template` in the badge URLs; add a workflow badge per required workflow in pipeline order.
-   - Delete empty optional sections and the HTML comments.
+CronoBot starts as root for RTC and power control and drops to each task's user.
 
 ## Usage
 
-Common tasks with minimal examples.
-
-**This repository:**
-
-Copy this outline; replace each section's content (Installation and Setup, step 3).
-
-## Maintenance
-
-<!-- Optional: delete when empty. -->
-
-How to keep it updated and healthy: updates, upgrades, backup and restore, uninstall.
-
-**This repository:**
-
-- Bump the `@v0` refs on a new major of [BruzIT GitHub Actions and Workflows](https://github.com/bruzit/github-actions-and-workflows).
-- Keep this README aligned with the outline.
+Nothing to run yet; see Roadmap in [Features](#features).
 
 ## Support
 
-Where to ask for help and report problems; for paid products, the service level.
-
-**This repository:**
-
 Community, best effort; [open a GitHub issue](../../issues).
-
-## Development
-
-<!-- Optional: delete when empty. -->
-
-Local development environment and project layout.
-
-**This repository:**
-
-Run MegaLinter locally: [BruzIT GitHub Actions and Workflows: Linting](https://github.com/bruzit/github-actions-and-workflows#linting).
 
 ## Testing
 
-<!-- Optional: delete when empty. -->
-
-How to run checks and tests.
-
-**This repository:**
-
-No unit tests; MegaLinter only (Integration and Deployment).
+Planned: clock, RTC, session detection and power control behind interfaces; decision logic unit-tested with simulated time in CI and locally (`go test -race`); system tests on a VM in CI; wake and power-off tests on bare-metal machines with real RTC hardware.
 
 ## Integration and Deployment
-
-<!-- Optional: delete when empty. -->
-
-Workflows that integrate, release, and deploy the project.
-
-**This repository:**
 
 | Workflow                                                            | Trigger                          | Purpose                                                                      |
 |---------------------------------------------------------------------|----------------------------------|------------------------------------------------------------------------------|
@@ -115,45 +69,24 @@ Workflows that integrate, release, and deploy the project.
 
 ## Contributing
 
-How to propose changes.
-
-**This repository:**
-
 Open a pull request to `main`. Commits follow the [Conventional Commits 1.0.0 specification](https://www.conventionalcommits.org/en/v1.0.0/), from which semantic-release sets versions and the changelog automatically.
 
 ## License and Copyright
-
-License and copyright holder.
-
-**This repository:**
 
 MIT License: [`LICENSE`](LICENSE)  
 Copyright © 2026 Martin Bružina
 
 ## References
 
-<!-- Optional: delete when empty. -->
-
-Related projects and documentation.
-
-**This repository:**
-
-- [BruzIT GitHub Actions and Workflows](https://github.com/bruzit/github-actions-and-workflows)
-- [BruzIT GitHub Organization as Code](https://github.com/bruzit/github-organization-as-code)
+Prior art: [systemd timers](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html), [`rtcwake`](https://man7.org/linux/man-pages/man8/rtcwake.8.html).
 
 ## Stats
 
-<!-- Optional: delete when empty. -->
-
-Repository figures; stable products add selected usage or customer figures.
-
-**This repository:**
-
 | Metric           | Badges                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 |------------------|----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
-| Commits          | [![Commits total](https://img.shields.io/github/commit-activity/t/bruzit/template?label=commits%20total)](https://github.com/bruzit/template/commits/main)                                                                                                                                                                                                                                                                             |
-| Issues           | [![Issues open](https://img.shields.io/github/issues/bruzit/template?label=issues)](https://github.com/bruzit/template/issues) [![Issues total](https://img.shields.io/github/issues-search?query=repo%3Abruzit%2Ftemplate%20is%3Aissue&label=issues%20total)](https://github.com/bruzit/template/issues?q=is%3Aissue)                                                                                                                 |
-| Pull requests    | [![Pull requests open, not draft](https://img.shields.io/github/issues-search?query=repo%3Abruzit%2Ftemplate%20is%3Apr%20is%3Aopen%20draft%3Afalse&label=PRs%20open)](https://github.com/bruzit/template/pulls?q=is%3Apr+is%3Aopen+draft%3Afalse) [![Pull requests total](https://img.shields.io/github/issues-search?query=repo%3Abruzit%2Ftemplate%20is%3Apr&label=PRs%20total)](https://github.com/bruzit/template/pulls?q=is%3Apr) |
-| Checks on `main` | [![Checks on main](https://img.shields.io/github/check-runs/bruzit/template/main?label=checks%20%28main%29)](https://github.com/bruzit/template/actions?query=branch%3Amain)                                                                                                                                                                                                                                                           |
-| Releases         | [![Latest release](https://img.shields.io/github/v/release/bruzit/template)](https://github.com/bruzit/template/releases/latest) [![Commits since latest release](https://img.shields.io/github/commits-since/bruzit/template/latest)](https://github.com/bruzit/template/releases)                                                                                                                                                    |
-| Community        | [![Stargazers](https://img.shields.io/github/stars/bruzit/template)](https://github.com/bruzit/template/stargazers) [![Forks](https://img.shields.io/github/forks/bruzit/template)](https://github.com/bruzit/template/forks) [![Contributors](https://img.shields.io/github/contributors/bruzit/template)](https://github.com/bruzit/template/graphs/contributors)                                                                    |
+| Commits          | [![Commits total](https://img.shields.io/github/commit-activity/t/bruzit/cronobot?label=commits%20total)](https://github.com/bruzit/cronobot/commits/main)                                                                                                                                                                                                                                                                             |
+| Issues           | [![Issues open](https://img.shields.io/github/issues/bruzit/cronobot?label=issues)](https://github.com/bruzit/cronobot/issues) [![Issues total](https://img.shields.io/github/issues-search?query=repo%3Abruzit%2Fcronobot%20is%3Aissue&label=issues%20total)](https://github.com/bruzit/cronobot/issues?q=is%3Aissue)                                                                                                                 |
+| Pull requests    | [![Pull requests open, not draft](https://img.shields.io/github/issues-search?query=repo%3Abruzit%2Fcronobot%20is%3Apr%20is%3Aopen%20draft%3Afalse&label=PRs%20open)](https://github.com/bruzit/cronobot/pulls?q=is%3Apr+is%3Aopen+draft%3Afalse) [![Pull requests total](https://img.shields.io/github/issues-search?query=repo%3Abruzit%2Fcronobot%20is%3Apr&label=PRs%20total)](https://github.com/bruzit/cronobot/pulls?q=is%3Apr) |
+| Checks on `main` | [![Checks on main](https://img.shields.io/github/check-runs/bruzit/cronobot/main?label=checks%20%28main%29)](https://github.com/bruzit/cronobot/actions?query=branch%3Amain)                                                                                                                                                                                                                                                           |
+| Releases         | [![Latest release](https://img.shields.io/github/v/release/bruzit/cronobot)](https://github.com/bruzit/cronobot/releases/latest) [![Commits since latest release](https://img.shields.io/github/commits-since/bruzit/cronobot/latest)](https://github.com/bruzit/cronobot/releases)                                                                                                                                                    |
+| Community        | [![Stargazers](https://img.shields.io/github/stars/bruzit/cronobot)](https://github.com/bruzit/cronobot/stargazers) [![Forks](https://img.shields.io/github/forks/bruzit/cronobot)](https://github.com/bruzit/cronobot/forks) [![Contributors](https://img.shields.io/github/contributors/bruzit/cronobot)](https://github.com/bruzit/cronobot/graphs/contributors)                                                                    |
