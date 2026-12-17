@@ -1,0 +1,61 @@
+---
+name: Go
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  gate:
+    name: Gate
+    runs-on: ubuntu-slim
+    permissions:
+      pull-requests: read
+    outputs:
+      run: ${{ steps.changes.outputs.run }}
+    steps:
+      - name: Detect Go inputs
+        id: changes
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename')
+          run=false
+          grep -qE '(\.go$|^go\.(mod|sum)$|^\.github/workflows/go\.yaml$)' <<<"$files" && run=true
+          echo "run=$run" >>"$GITHUB_OUTPUT"
+
+  go:
+    name: Go
+    needs: gate
+    if: needs.gate.outputs.run == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Set up Go
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
+        with:
+          go-version: stable
+      - name: Check formatting
+        run: gofmt -d .
+      - name: Vet
+        run: go vet ./...
+      - name: Build
+        run: go build .
+      - name: Test
+        run: go test -race ./...
+
+  required:
+    name: Required (Go)
+    needs: [gate, go]
+    if: always()
+    runs-on: ubuntu-slim
+    permissions: {}
+    steps:
+      - if: contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')
+        run: exit 1
