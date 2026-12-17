@@ -3,15 +3,16 @@
 [![License](https://img.shields.io/github/license/bruzit/cronobot)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/bruzit/cronobot)](https://github.com/bruzit/cronobot/commits)
 [![MegaLinter](https://github.com/bruzit/cronobot/actions/workflows/megalinter.yaml/badge.svg)](https://github.com/bruzit/cronobot/actions/workflows/megalinter.yaml)
+[![Go](https://github.com/bruzit/cronobot/actions/workflows/go.yaml/badge.svg)](https://github.com/bruzit/cronobot/actions/workflows/go.yaml)
 [![Semantic Release](https://github.com/bruzit/cronobot/actions/workflows/semantic-release.yaml/badge.svg)](https://github.com/bruzit/cronobot/actions/workflows/semantic-release.yaml)
 
 Linux task scheduler that wakes the machine by RTC alarm when a task is due, runs it, and powers off when idle. The machine runs only when there is work, which saves energy and noise.
 
-Planned: this README is the specification; there is no code yet.
+Maturity: `v0`, best-effort support.
 
 ## Features
 
-Planned:
+Planned (this list is the specification):
 
 - Tasks: any script or executable, possibly long-running; a time window is a long-running task (e.g. `sleep 44200`).
 - One scheduler for many tasks; power decisions use the next due run across all of them.
@@ -28,13 +29,13 @@ Planned:
 
 Out of scope: on-demand wake (Wake-on-LAN, IPMI, smart plugs); other tools do that.
 
-Roadmap: v0.1 is the repository skeleton (CI, lint, release, Go module, systemd unit stub), no behaviour. Then, scope open: multi-task cron, skip on overlap, RTC alarm, lead time, minimum power-off time, login window, session and game block, decision log, dry run, next-run query, state file.
+Roadmap: v0.1 is the repository skeleton (CI, lint, release, Go module, systemd unit stub); the program only prints its version. Then, scope open: multi-task cron, skip on overlap, RTC alarm, lead time, minimum power-off time, login window, session and game block, decision log, dry run, next-run query, state file.
 
 ## Requirements
 
 - Linux with systemd; firmware with RTC wake and power-on after power loss.
 - Encrypted disks: unattended boot, e.g. TPM2 LUKS unlock.
-- Go, to build.
+- Go 1.27 or later, to build.
 
 ## Installation and Setup
 
@@ -49,7 +50,7 @@ CronoBot starts as root for RTC and power control and drops to each task's user.
 
 ## Usage
 
-Nothing to run yet; see Roadmap in [Features](#features).
+Only `go build . && ./cronobot --version` so far; see Roadmap in [Features](#features).
 
 ## Support
 
@@ -57,12 +58,15 @@ Community, best effort; [open a GitHub issue](../../issues).
 
 ## Testing
 
-Planned: clock, RTC, session detection and power control behind interfaces; decision logic unit-tested with simulated time in CI and locally (`go test -race`); system tests on a VM in CI; wake and power-off tests on bare-metal machines with real RTC hardware.
+Unit tests run in CI and locally: `go test -race ./...`. CI also checks `gofmt`, `go vet` and the build.
+
+Planned: clock, RTC, session detection and power control behind interfaces; decision logic unit-tested with simulated time; system tests on a VM in CI; wake and power-off tests on bare-metal machines with real RTC hardware.
 
 ## Integration and Deployment
 
 | Workflow                                                            | Trigger                          | Purpose                                                                      |
 |---------------------------------------------------------------------|----------------------------------|------------------------------------------------------------------------------|
+| [Go](.github/workflows/go.yaml)                                     | Pull request                     | Format, vet, build, race tests; required check `Required (Go)`               |
 | [MegaLinter](.github/workflows/megalinter.yaml)                     | Pull request                     | Lint changed files; required check `Required (MegaLinter)`                   |
 | [MegaLinter Scheduled](.github/workflows/megalinter-scheduled.yaml) | Weekly, Monday 06:19 UTC; manual | Lint the whole codebase                                                      |
 | [Semantic Release](.github/workflows/semantic-release.yaml)         | Push to `main`                   | Version, changelog and GitHub release via the shared semantic-release action |
