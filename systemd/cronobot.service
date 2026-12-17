@@ -1,0 +1,11 @@
+# Stub: nothing installs or enables it yet.
+[Unit]
+Description=CronoBot task scheduler
+Documentation=https://github.com/bruzit/cronobot
+
+[Service]
+Type=exec
+ExecStart=/usr/bin/cronobot
+
+[Install]
+WantedBy=multi-user.target
