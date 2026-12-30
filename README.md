@@ -64,12 +64,12 @@ Planned: clock, RTC, session detection and power control behind interfaces; deci
 
 ## Integration and Deployment
 
-| Workflow                                                            | Trigger                          | Purpose                                                                      |
-|---------------------------------------------------------------------|----------------------------------|------------------------------------------------------------------------------|
-| [Go](.github/workflows/go.yaml)                                     | Pull request                     | Format, vet, build, race tests; required check `Required (Go)`               |
-| [MegaLinter](.github/workflows/megalinter.yaml)                     | Pull request                     | Lint changed files; required check `Required (MegaLinter)`                   |
-| [MegaLinter Scheduled](.github/workflows/megalinter-scheduled.yaml) | Weekly, Monday 06:19 UTC; manual | Lint the whole codebase                                                      |
-| [Semantic Release](.github/workflows/semantic-release.yaml)         | Push to `main`                   | Version, changelog and GitHub release via the shared semantic-release action |
+| Workflow                                                            | Trigger                                        | Purpose                                                                      |
+|---------------------------------------------------------------------|------------------------------------------------|------------------------------------------------------------------------------|
+| [Go](.github/workflows/go.yaml)                                     | Pull request; weekly, Monday 05:37 UTC; manual | Format, vet, build, race tests; required check `Required (Go)`               |
+| [MegaLinter](.github/workflows/megalinter.yaml)                     | Pull request                                   | Lint changed files; required check `Required (MegaLinter)`                   |
+| [MegaLinter Scheduled](.github/workflows/megalinter-scheduled.yaml) | Weekly, Monday 06:19 UTC; manual               | Lint the whole codebase                                                      |
+| [Semantic Release](.github/workflows/semantic-release.yaml)         | Push to `main`                                 | Version, changelog and GitHub release via the shared semantic-release action |
 
 ## Contributing
 
@@ -82,7 +82,7 @@ Copyright © 2026 Martin Bružina
 
 ## References
 
-Prior art: [systemd timers](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html), [`rtcwake`](https://man7.org/linux/man-pages/man8/rtcwake.8.html).
+Prior art: [systemd.timer manual page](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html), [rtcwake manual page](https://man7.org/linux/man-pages/man8/rtcwake.8.html).
 
 ## Stats
 
