@@ -3,6 +3,9 @@ name: Go
 
 on:
   pull_request:
+  schedule:
+    - cron: "37 5 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -22,6 +25,10 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
         run: |
+          if [ "$GITHUB_EVENT_NAME" != pull_request ]; then
+            echo "run=true" >>"$GITHUB_OUTPUT"
+            exit
+          fi
           files=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --paginate --jq '.[].filename')
           run=false
           grep -qE '(\.go$|^go\.(mod|sum)$|^\.github/workflows/go\.yaml$)' <<<"$files" && run=true
